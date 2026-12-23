@@ -34,15 +34,17 @@ function mountHerd(){
    }
    if(img)img.style.transform=a.vx>0?'scaleX(-1)':'none'
   }
-  el.addEventListener('pointerdown',e=>{
+  // Dùng property handler để mountHerd() có thể chạy lại trên cùng nút sau một
+  // pushState mà không chồng thêm listener cũ.
+  el.onpointerdown=e=>{
    if(e.button!==0||drag)return
    suppressClick=false
    const r=floor.getBoundingClientRect()
    drag={pid:e.pointerId,x:e.clientX,y:e.clientY,ax:a.x,ay:a.y,w:r.width,h:r.height,moved:false}
    el.setPointerCapture(e.pointerId)
    paint()
-  })
-  el.addEventListener('pointermove',e=>{
+  }
+  el.onpointermove=e=>{
    if(drag?.pid!==e.pointerId)return
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
    if(!drag.moved&&Math.hypot(dx,dy)<5)return
@@ -50,17 +52,17 @@ function mountHerd(){
    a.x=Math.min(780,Math.max(250,drag.ax+dx*1036/drag.w))
    a.y=Math.min(650,Math.max(370,drag.ay+dy*803/drag.h))
    paint()
-  })
+  }
   const release=e=>{
    if(drag?.pid!==e.pointerId)return
    if(drag.moved){suppressClick=true;a.vx=a.vy=0;a.time=1.4}
    drag=null;paint()
   }
   // Open details on the native click so a touch cannot also hit a dialog action.
-  el.addEventListener('pointerup',release)
-  el.addEventListener('pointercancel',release)
-  el.addEventListener('lostpointercapture',release)
-  el.addEventListener('click',e=>{if(!suppressClick||e.detail===0)slot(i)})
+  el.onpointerup=release
+  el.onpointercancel=release
+  el.onlostpointercapture=release
+  el.onclick=e=>{if(!suppressClick||e.detail===0)slot(i)}
   paint()
   actors.push({a,step(dt){
    if(drag)return

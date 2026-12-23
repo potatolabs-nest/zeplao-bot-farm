@@ -1,0 +1,3 @@
+[submodule "qfarm"]
+	path = qfarm
+	url = https://github.com/vklteam/qfarm.git

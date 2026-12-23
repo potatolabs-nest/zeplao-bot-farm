@@ -74,11 +74,17 @@ function tick(){
  document.querySelectorAll(['.plot','.roamer','.swimmer'][k]).forEach((el,i)=>{
   const p=s.farms[k][i],t=p&&remaining(p)
   if(plotLevelFor(k,i)>level())return
-  if(p)el.title=items[p.id][1]+(t?' • Còn '+t+' giây':' • Có thể thu hoạch')
-  el.classList.toggle('vacant',!p)
-  if(!p)return
-  if(k===1)return
-  el.classList.toggle('wet',!!p.cared)
+  if(p){
+   const title=items[p.id][1]+(t?' • Còn '+t+' giây':' • Có thể thu hoạch')
+   if(el.title!==title)el.title=title
+  }
+  const vacant=!p
+  if(el.classList.contains('vacant')!==vacant)el.classList.toggle('vacant',vacant)
+  if(k!==1){
+   const wet=!!p?.cared
+   if(el.classList.contains('wet')!==wet)el.classList.toggle('wet',wet)
+  }
+  if(!p||k===1)return
   const img=el.querySelector('img')
   if(!img)return
   const stage=t?Math.min(2,Math.floor((1-t/p.duration)*3)):3
@@ -92,6 +98,37 @@ function tick(){
   el.dataset.stage=stage
  })
  }
+}
+// Một pushState sau một hành động chỉ khác vài ô. Sửa đúng những ô đó và các con số
+// trên header; không dựng lại field/nav/footer, không reset animation hay herd.
+function patchState(prev){
+ const l=level(),money=fmt(s.gold),xp=(s.xp-threshold(l))+' / '+80*l+' XP'
+ if($('#money').textContent!==money)$('#money').textContent=money
+ if($('#xp').textContent!==xp)$('#xp').textContent=xp
+ $('.user').style.setProperty('--progress',100*(s.xp-threshold(l))/(80*l)+'%')
+ let herdChanged=false
+ for(const k of s.k===1?[1]:[0,2]){
+  document.querySelectorAll(['.plot','.roamer','.swimmer'][k]).forEach((el,i)=>{
+   const p=s.farms[k][i],q=prev.farms[k]?.[i]
+   if(k===1){
+    if(p?.id===q?.id)return
+    el.hidden=!p
+    el.innerHTML=p?picture(p.id):''
+    el.title=p?items[p.id][1]:''
+    herdChanged=true
+    return
+   }
+   if(p?.id===q?.id)return
+   if(k===0)el.innerHTML='<span class="soil"></span>'+(p?picture(p.id):'')
+   else el.innerHTML=p?picture(p.id):''
+   delete el.dataset.stage
+   if(p)el.title=items[p.id][1]
+   else if(k===0)el.title=plotLevelFor(0,i)>l?'Mở cấp '+plotLevelFor(0,i):'Ô trống'
+   else el.title=plotLevelFor(2,i)>l?'Cấp '+plotLevelFor(2,i):'Thả cá'
+  })
+ }
+ if(herdChanged)mountHerd()
+ tick()
 }
 function slot(i){
  if(plotLevel(i)>level())return notice('Đạt cấp '+plotLevel(i)+' để mở ô này')
