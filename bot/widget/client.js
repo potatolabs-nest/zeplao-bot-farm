@@ -71,11 +71,6 @@ function renderPeople(){
  }
  old.forEach(el=>el.remove())
 }
-$('main').addEventListener('click',e=>{
- if(!s||e.target.closest('button,header,footer,aside,dialog'))return
- const r=$('#people').getBoundingClientRect()
- send('move',{x:100*(e.clientX-r.left)/r.width,y:100*(e.clientY-r.top)/r.height})
-})
 host.onState(next=>{
  if(!next?.farm||!next.me||next.farm.rev<(s?.rev??0))return
  const prev=s

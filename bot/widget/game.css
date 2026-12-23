@@ -13,12 +13,14 @@ img{max-width:100%}
 .btn.ghost{background:linear-gradient(#f5f1dc,#d6d4c5);border-color:#8a8a7e;color:#514c3c;text-shadow:none;box-shadow:inset 0 1px #fff,0 2px 0 #77776b}
 .btn:disabled,.btn[aria-disabled="true"]{filter:grayscale(.65);opacity:.65;cursor:default;transform:none}
 
-main{width:min(1036px,100vw,140.3766dvh);aspect-ratio:1342/956;position:relative;isolation:isolate;overflow:hidden;background:#4f8f2f;box-shadow:0 22px 58px #05150ed9,0 0 0 2px #6d4823,0 0 0 5px #c9913f;border-radius:3px;container-type:size}
+main{width:min(1036px,100vw,140.3766dvh);aspect-ratio:1342/956;position:relative;isolation:isolate;overflow:hidden;background:#4f8f2f;box-shadow:0 20px 55px #05150ed9;border-radius:2px;container-type:size}
 #field{position:absolute;inset:0;z-index:1}
-#field.k0{inset:0 auto auto 0;width:77.1982%;height:83.9958%}
+#field.k0{inset:0;width:100%;height:100%}
+#field.k2{inset:0 auto auto 0;width:77.1982%;height:83.9958%}
 #field.k1{background:url(assets/pasture.webp) center/100% 100% no-repeat}
 .terrain{position:absolute;inset:0;width:129.5367%;height:119.0535%;max-width:none;pointer-events:none;user-select:none}
-aside{position:absolute;right:10px;top:78px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.qfarm-scene{position:absolute;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;user-select:none}
+aside{display:none}
 footer,#status,#toast,.fx{font: inherit}
 
 /* QFarm field plots are diamond-shaped in the source art. Keep the hit zone
@@ -35,8 +37,8 @@ footer,#status,#toast,.fx{font: inherit}
 #field.k0{--land:url(assets/land-soil.png);--wet:url(assets/land-soil-wet.png)}
 #field.k0.red{--land:url(assets/land-red.png);--wet:url(assets/land-red-wet.png)}
 #field.k0.black{--land:url(assets/land-black.png);--wet:url(assets/land-black-wet.png)}
-#field.k0 .plot{width:14.8%;height:9.53%}
-#field.k0 .plot .soil{background:transparent;clip-path:none;pointer-events:none;filter:none;inset:-2.7% -2%}
+#field.k0 .plot{width:14.9414%;height:9.5625%}
+#field.k0 .plot .soil{background:transparent;clip-path:none;pointer-events:none;filter:none;inset:0}
 #field.k0 .plot .soil:before{content:"";position:absolute;inset:0;background:var(--land) center/100% 100% no-repeat}
 #field.k0 .plot .soil:after{content:"";position:absolute;inset:2%;pointer-events:auto;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 #field.k0 .plot.wet .soil:before{background-image:var(--wet)}
@@ -79,7 +81,7 @@ footer,#status,#toast,.fx{font: inherit}
 .roamer .sprite{transform-origin:50% 60%}
 
 /* Online farmers rendered over the scene. */
-#people{position:absolute;inset:0;pointer-events:none;z-index:38}
+#people{display:none}
 .farmer{position:absolute;translate:-50% -50%;text-align:center;transition:left .55s,top .55s;white-space:nowrap;font-size:clamp(20px,3.2cqw,35px);filter:drop-shadow(0 3px 2px #372c1855)}
 .farmer span{display:block;margin:auto;width:max-content;max-width:min(12cqw,114px);overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,1.4cqw,14px);background:#f6e6a8e8;color:#4a2e0e;border:2px solid #7d5928;border-radius:5px;box-shadow:inset 0 1px #fff,0 2px 0 #5f411d;padding:1px 7px;text-shadow:0 1px #fff9d0}
 .farmer.mine span{background:#ffd34b;color:#442400}

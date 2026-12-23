@@ -11,6 +11,7 @@ Widget Zeplao vẫn chạy theo mô hình long polling cũ. Phần được thay
 - **Nhà kho:** thu hoạch đưa sản phẩm vào kho riêng của người thu; bán lẻ hoặc bán tất cả để cộng xu vào quỹ chung. API cũ vẫn nhận `harvest` không có `store` và tự bán như trước.
 - **Cửa hàng QFarm:** tab Hạt giống / Vật nuôi / Thủy sản, tìm kiếm theo tên hoặc mã, hiển thị cấp khóa và giá. Có trang bị cá nhân mua bằng kim cương.
 - **Skin QFarm 7.0:** top bar, khung cửa sổ xanh, thanh công cụ, icon công cụ, đất, cây trồng, vật nuôi, cá, ao, chuồng và bối cảnh gốc được dùng lại dưới dạng HTML/CSS/WebP.
+- **Cảnh vườn gốc:** `assets/qfarm-scene.webp` (1024×800) ghép từ đúng các layer SWF gốc của theme mặc định: `1.swf` làm nền, `2.swf` (nhà tranh), `3.swf` (hàng rào) và `4.swf` (chuồng chó). Các layer trang trí được render trong suốt rồi đặt đúng toạ độ trong `BackgroundScreen.as`; không còn dùng cảnh núi xanh vẽ lại. Nút Nông trại/Trang trại dùng lại icon `ButtonFarm`/`ButtonMC` gốc.
 - **Không chạy Flash:** không có file `.swf`, không nhúng Flash Player hay WASM giả lập Flash. Ảnh sprite được gom thành ba atlas WebP:
   - `widget/assets/crops-atlas.webp` — 32×24 ô, 64 px
   - `widget/assets/animals-atlas.webp` — 32×10 ô, 80 px

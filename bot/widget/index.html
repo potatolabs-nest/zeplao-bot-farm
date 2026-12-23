@@ -5,15 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="assets/c2.webp">
 <title>KFarm • Nông trại vui vẻ</title>
-<link rel="stylesheet" href="game.css?v=30">
-<link rel="stylesheet" href="qfarm.css?v=30">
+<link rel="stylesheet" href="game.css?v=31">
+<link rel="stylesheet" href="qfarm.css?v=31">
 </head>
 <body>
 <main id="app">
  <div id="field"></div>
  <div id="people"></div>
  <header>
-  <div class="brand" aria-hidden="true">KFarm<small>NÔNG TRẠI</small></div>
   <button type="button" class="user" onclick="panel('log')" title="Cấp độ, kinh nghiệm và sổ nhật ký">
    <span class="crest" aria-hidden="true"></span>
    <span class="ustat">
@@ -22,9 +21,9 @@
     <small id="xp">0 / 80 XP</small>
    </span>
   </button>
-  <nav aria-label="Khu chơi"></nav>
   <button type="button" class="coin" onclick="panel('log')" title="Xu chung của cả vườn"><span class="coin-ico" aria-hidden="true"></span><span id="money">0</span><small class="unit">xu</small></button>
   <button type="button" class="coin" onclick="panel('me')" title="Kim cương riêng của bạn"><span class="gem-ico" aria-hidden="true"></span><span id="gems">0</span></button>
+  <nav aria-label="Khu chơi"></nav>
  </header>
  <aside></aside>
  <footer></footer>
@@ -33,10 +32,10 @@
 </main>
 <dialog id="box" aria-label="Cửa sổ trò chơi"><button type="button" class="close" onclick="box.close()" aria-label="Đóng">×</button><article></article></dialog>
 <script src="zeplao.js"></script>
-<script src="catalog.js"></script>
-<script src="pasture.js"></script>
-<script src="pond.js"></script>
-<script src="game.js"></script>
-<script src="client.js"></script>
+<script src="catalog.js?v=31"></script>
+<script src="pasture.js?v=31"></script>
+<script src="pond.js?v=31"></script>
+<script src="game.js?v=31"></script>
+<script src="client.js?v=31"></script>
 </body>
 </html>

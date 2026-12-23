@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), box=$('dialog'), content=$('article')
 const fmt=n=>Number(n||0).toLocaleString('vi-VN')
 const names=['Nông trại','Trang trại','Ao cá']
-const navArt=['c2','a1001','f2']
+const navThumb=['c2','a1001','f2']
 const ATLASES=[{file:'crops-atlas.webp',cols:32,rows:24},{file:'animals-atlas.webp',cols:32,rows:10},{file:'fish-atlas.webp',cols:32,rows:1}]
 // Four catalog rows do not have a source image in the web asset set. They stay
 // in the shop with a clear fallback instead of turning into broken images.
@@ -37,7 +37,7 @@ function notice(msg,kind){
 }
 function updateHud(){
  const l=level(),lo=threshold(l),span=80*l
- $('#who').textContent=me?.id||'Nông dân'
+ $('#who').textContent=people?.find(p=>p.id===me?.id)?.name||me?.id||'Nông dân'
  $('#level').textContent='Cấp '+l
  $('#money').textContent=fmt(s.gold)
  $('#gems').textContent=fmt(me?.gems||0)
@@ -68,14 +68,22 @@ function stageOf(p){
 function farmScene(){
  const field=s.farms[0].map((p,i)=>{
   const x=i%6,y=Math.floor(i/6),locked=plotLevelFor(0,i)>level(),stage=p?stageOf(p):0
-  return `<button type="button" class="plot ${locked?'locked':''} ${p?.cared?'wet':''}" style="left:${100*(352+76.5*(x-y))/1036}%;top:${100*(320+38.25*(x+y))/803}%" onclick="enterSlot(0,${i})" title="${locked?'Mở cấp '+plotLevelFor(0,i):p?items[p.id][1]:'Ô trống'}"><span class="soil"></span>${p?cropStage(p.id,stage):''}</button>`
+  return `<button type="button" class="plot ${locked?'locked':''} ${p?.cared?'wet':''}" style="left:${100*(352+76.5*(x-y))/1024}%;top:${100*(320+38.25*(x+y))/800}%" onclick="enterSlot(0,${i})" title="${locked?'Mở cấp '+plotLevelFor(0,i):p?items[p.id][1]:'Ô trống'}"><span class="soil"></span>${p?cropStage(p.id,stage):''}</button>`
  }).join('')
+ return '<img class="qfarm-scene" alt="" src="assets/qfarm-scene.webp">'+field
+}
+function navIcon(i){
+ if(i===0)return '<img src="assets/qf-farm.png" alt="">'
+ if(i===1)return '<img src="assets/qf-pasture.png" alt="">'
+ return picture('f2',36)
+}
+function fishScene(){
  const fish=s.farms[2].map((p,i)=>{
   const n=i*7%18,u=41+74*(n%6),v=53+94*Math.floor(n/6)
   const x=514+u+v,y=662+(u-v)/2,locked=level()<plotLevelFor(2,i)
   return `<button type="button" class="swimmer ${locked?'unavailable':''}" style="left:${x/10.36}%;top:${y/8.03}%;--delay:-${i*.61}s" onclick="enterSlot(2,${i})" title="${p?items[p.id][1]:locked?'Cấp '+plotLevelFor(2,i):'Thả cá'}">${p?picture(p.id,64):''}</button>`
  }).join('')
- return '<img class="terrain" alt="" src="assets/terrain.webp">'+field+'<div class="wide-pond"><button type="button" class="pond" aria-label="Ao cá • chọn giống" onclick="openShop(2)">'+pondWater()+'</button><canvas width="778" height="412"></canvas></div>'+fish
+ return '<img class="terrain" alt="" src="assets/terrain.webp"><div class="wide-pond"><button type="button" class="pond" aria-label="Ao cá • chọn giống" onclick="openShop(2)">'+pondWater()+'</button><canvas width="778" height="412"></canvas></div>'+fish
 }
 function pastureScene(){
  const lv=level()>=10?8:1
@@ -86,15 +94,20 @@ function draw(){
  if(!s)return
  updateHud()
  const l=level()
- $('nav').innerHTML=names.map((n,i)=>btn(picture(navArt[i],28)+'<span>'+n+'</span>'+(l<gates[i]?'<span class="gate">Cấp '+gates[i]+'</span>':''),'visit('+i+')','nav-btn '+(s.k===i?'active ':'')+(l<gates[i]?'locked':''))).join('')
+ $('nav').innerHTML=names.map((n,i)=>{
+  const locked=l<gates[i],tip=locked?'Cần đạt cấp '+gates[i]+' để mở '+n:n
+  return `<button type="button" class="btn nav-btn ${s.k===i?'active ':''}${locked?'locked':''}" title="${tip}" aria-label="${tip}" onclick="visit(${i})"><span class="nav-ico">${navIcon(i)}</span><span class="nav-label">${n}</span></button>`
+ }).join('')
  cancelAnimationFrame(pastureFrame)
- $('#field').className='k'+s.k+(s.k===2?' k0':'')+' '+(s.soil||'')
+ $('#field').className='k'+s.k+(s.k===0?' '+(s.soil||''):'')
  if(s.k===1){
   $('#field').innerHTML=pastureScene();mountHerd()
+ }else if(s.k===2){
+  $('#field').innerHTML=fishScene();paintPond(s.bg)
  }else{
-  $('#field').innerHTML=farmScene();paintPond(s.bg)
+  $('#field').innerHTML=farmScene()
  }
- $('aside').innerHTML=`<div class="tip-card"><img src="assets/qf-tip.png" alt=""><span>${['Chạm ô đất trống để gieo. Thu hoạch sẽ vào kho — bán ở Nhà kho để lấy xu.','Thả con giống, cho ăn rồi thu sản phẩm.','Thả cá, cho ăn rồi thu hoạch.'][s.k]}</span></div>`
+ $('aside').innerHTML=''
  const bag=Object.values(me?.bag||{}).reduce((n,v)=>n+(Number(v)||0),0)
  const tools=s.k===1?[
   ['shop','Cửa hàng',"panel('shop')",'qf-shop.png'],
@@ -118,7 +131,7 @@ function draw(){
   ['bag','Nhà kho',"panel('bag')",'qf-pack.png'],
   ['log','Nhật ký',"panel('log')",'qf-log.png']
  ]
- $('footer').innerHTML=tools.map(([tool,label,action,icon],i)=>`<button type="button" class="btn ${i===3?'green':''}" data-tool="${tool}" onclick="${action}"><img class="ticon" src="assets/${icon}" alt="">${label}${tool==='bag'&&bag?`<b class="bag-badge">${bag>999?'999+':bag}</b>`:''}</button>`).join('')
+ $('footer').innerHTML=tools.map(([tool,label,action,icon])=>`<button type="button" class="btn" data-tool="${tool}" title="${label}" aria-label="${label}" onclick="${action}"><img class="ticon" src="assets/${icon}" alt=""><span class="tool-label">${label}</span>${tool==='bag'&&bag?`<b class="bag-badge">${bag>999?'999+':bag}</b>`:''}</button>`).join('')
  tick()
 }
 function enterSlot(k,i){
@@ -181,7 +194,7 @@ function reshop(){
 }
 function listShop(){
  const {rows,total,shown}=shopRows()
- const tabs=names.map((n,i)=>`<button type="button" class="tab ${i===s.k?'active':''} ${level()<gates[i]?'disabled':''}" onclick="shopTab(${i})">${picture(navArt[i],22)} ${n}</button>`).join('')
+ const tabs=names.map((n,i)=>`<button type="button" class="tab ${i===s.k?'active':''} ${level()<gates[i]?'disabled':''}" onclick="shopTab(${i})">${picture(navThumb[i],22)} ${n}</button>`).join('')
  const hint=total>shown?'<p class="hint">Nhập tên hoặc mã để tìm trong toàn bộ '+catalog[s.k].length+' loại.</p>':''
  return `<div class="shop-tabs">${tabs}</div><label class="searchbox"><span>⌕</span><input id="shop-search" type="search" autocomplete="off" placeholder="Tìm trong ${catalog[s.k].length} giống…" value="${esc(shopQuery)}" aria-label="Tìm giống"></label><div class="shop-meta"><span id="shop-shown">Hiện ${shown} / ${total} loại</span><span>Cấp ${level()} • ${fmt(s.gold)} xu</span></div><div class="grid shop" id="shop-grid">${shopGrid(rows)}</div>${hint}`
 }
