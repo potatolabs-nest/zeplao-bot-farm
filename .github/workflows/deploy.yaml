@@ -38,6 +38,12 @@ jobs:
             printf 'git pull --ff-only origin main\n'
             printf 'export ZEPLAO_BOT_TOKEN=%q\n' "$ZEPLAO_BOT_TOKEN"
             printf 'export KFARM_USERNAME=%q\n' "$KFARM_USERNAME"
+            # The bot process and the hosted widget are separate artifacts:
+            # `pm2 restart` alone keeps Zeplao on the previously uploaded widget.
+            printf 'cd bot\n'
+            printf 'npm ci\n'
+            printf 'npm run upload\n'
+            printf 'cd ..\n'
             printf 'pm2 restart bot-farm --update-env\n'
             printf 'pm2 status\n'
           } | ssh \
@@ -50,4 +56,3 @@ jobs:
             bash -se
 
           echo "Deployment completed successfully!"
-
