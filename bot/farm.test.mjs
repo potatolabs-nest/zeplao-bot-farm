@@ -63,6 +63,34 @@ test('Zeplao shares a session, uses verified sender, targets private pushes and 
  await send('g',{closed:true});assert.equal(get().people.length,1)
 })
 
+test('Zeplao pins widget versions per session, so a new upload rolls the session without losing the farm',async()=>{
+ const {store,act,get}=fixture(),calls=[]
+ let version=1,created=0
+ const run=handler(store,async(method,p)=>{
+  calls.push({method,...p})
+  if(method==='createSession')return {id:'sid'+(++created),widgetVersion:version}
+  return {}
+ },'kfarmbot',()=>version)
+ const message=()=>run({kind:'message',message:{from:{userId:'a'},command:'farm',conversationId:'g'}})
+ await message()
+ act('a','fill',{index:7})
+ await message()
+ assert.equal(calls.filter(c=>c.method==='createSession').length,1)
+
+ version=2
+ await message()
+ assert.equal(calls.filter(c=>c.method==='createSession').length,2)
+ assert.equal(store.get('session:g'),'sid2')
+ assert.equal(store.get('sessionVersion:g'),2)
+ assert.equal(get().farm.rev,1,'garden data survives a session roll')
+
+ const from={userId:'a'}
+ await run({kind:'widget_action',widgetAction:{conversationId:'g',sessionId:'sid1',from,action:{type:'fill',k:0,id:'c2',index:8,rev:1,nonce:'old'}}})
+ assert.equal(get().farm.rev,1,'the widget pinned to the old version cannot mutate the farm')
+ await run({kind:'widget_action',widgetAction:{conversationId:'g',sessionId:'sid2',from,action:{type:'fill',k:0,id:'c2',index:8,rev:1,nonce:'new'}}})
+ assert.equal(get().farm.rev,2,'the newly pinned session can mutate the farm')
+})
+
 test('thao tác hỏng trả đúng lý do, không đổi vườn',()=>{
  const {act,get}=fixture()
  let r=act('a','fill',{index:0})

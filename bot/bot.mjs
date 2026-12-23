@@ -2,7 +2,8 @@ import {FarmStore} from './farm.mjs'
 import {pathToFileURL} from 'node:url'
 import {setTimeout as wait} from 'node:timers/promises'
 
-export function handler(store,call,username){
+export function handler(store,call,username,widgetVersion=0){
+ const currentVersion=()=>typeof widgetVersion==='function'?widgetVersion():widgetVersion
  async function apply(room,sessionId,who,action){
   if(!who?.userId)return
   const event=store.act(room,who,action)
@@ -17,24 +18,31 @@ export function handler(store,call,username){
  return async update=>{
   if(update.kind==='bot_removed'){
    const id=update.membership.conversationId
-   store.put('session:'+id,null);store.online.delete(id)
+   store.put('session:'+id,null);store.put('sessionVersion:'+id,null);store.online.delete(id)
   }
   if(update.kind==='message'){
-   const {conversationId:id,from,command,text}=update.message
-   if(command!=='farm'&&!['/farm','@'+username,'/farm@'+username].includes(text?.trim()))return
-   const show=sessionId=>call('showSession',{sessionId,to:from.userId})
-   let session=store.get('session:'+id)
-   if(session){
-    try{await show(session)}catch(e){
-     if(![400,404,409,410].includes(e.status))throw e
+    const {conversationId:id,from,command,text}=update.message
+    if(command!=='farm'&&!['/farm','@'+username,'/farm@'+username].includes(text?.trim()))return
+    const show=sessionId=>call('showSession',{sessionId,to:from.userId})
+    let session=store.get('session:'+id)
+    const version=currentVersion()
+    // Zeplao pins a session to the widget version that existed when it was
+    // created. A newly uploaded widget does not change existing sessions, so
+    // roll the session on the next /farm while keeping the farm data intact.
+    if(session&&store.get('sessionVersion:'+id)!==version)session=null
+    if(session){
+     try{await show(session)}catch(e){
+      if(![400,404,409,410].includes(e.status))throw e
      session=null
     }
    }
-   if(!session){
-    session=(await call('createSession',{conversationId:id,title:'KFarm • Vườn chung',userIds:[from.userId]})).id
-    store.put('session:'+id,session)
-    await show(session)
-   }
+    if(!session){
+     const created=await call('createSession',{conversationId:id,title:'KFarm • Vườn chung',userIds:[from.userId]})
+     session=created.id
+     store.put('session:'+id,session)
+     store.put('sessionVersion:'+id,Number.isFinite(created.widgetVersion)?created.widgetVersion:version)
+     await show(session)
+    }
    await apply(id,session,from,{type:'sync'})
   }
   if(update.kind==='widget_action'){
@@ -58,7 +66,7 @@ async function run(){
  if(me.username!==(process.env.KFARM_USERNAME||'kfarmbot'))throw Error('Tên bot không khớp KFARM_USERNAME')
  await call('setCommands',{commands:[{command:'farm',opensWidget:true,description:'Mở vườn KFarm của cuộc trò chuyện'}]})
  console.log("KFarm @"+me.username+" ready • widget v"+me.widgetVersion)
- const handle=handler(store,call,me.username)
+ const handle=handler(store,call,me.username,()=>me.widgetVersion)
  let offset=store.get('offset',0)
  for(;;){
   try{

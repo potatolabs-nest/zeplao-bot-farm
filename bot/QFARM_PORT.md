@@ -22,6 +22,7 @@ Widget Zeplao vẫn chạy theo mô hình long polling cũ. Phần được thay
 - `harvest` có `store:true` đưa nông sản vào `me.bag`; bỏ qua `store` sẽ tự bán (tương thích API cũ).
 - `sell` nhận `{id}` hoặc không có `id` để bán toàn bộ kho, cộng `farm.gold`, trả `{sold,total}` và vẫn chống lặp bằng nonce.
 - `buy` vẫn là trang bị cá nhân mua bằng kim cương. `state().me.bag` được chuẩn hóa cho dữ liệu SQLite cũ.
+- Zeplao ghim widget version theo từng session. Bot lưu version của session; khi widget upload version mới, lần `/farm` kế tiếp sẽ tạo session mới (giữ nguyên `farm:<conversationId>` và `user:<userId>`), widget cũ đang mở không tự đổi.
 
 ## Phạm vi
 

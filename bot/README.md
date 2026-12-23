@@ -14,6 +14,7 @@ ZEPLAO_BOT_TOKEN=...
 - `npm run bundle` kiểm tra dung lượng và tạo data/kfarm.zip.
 - `npm run upload` kiểm tra đúng tên bot và tải widget lên. Zeplao tự cấp zeplao.js. Không đóng gói preview.js, dữ liệu hay token.
 - Workflow deploy tự chạy `npm ci` và `npm run upload` trước khi restart pm2. `pm2 restart` một mình không cập nhật widget đang được Zeplao phục vụ. Bundle được tạo bằng Node, không cần cài lệnh `zip` của hệ thống.
+- Zeplao ghim widget version vào session lúc tạo. Khi version đổi, lần gọi `/farm` kế tiếp bot tạo session mới để mở UI mới; dữ liệu SQLite của vườn giữ nguyên. Widget cũ đang mở phải đóng rồi gọi `/farm` lại.
 - `npm start` chạy một tiến trình long polling. Thêm bot vào nhóm và dùng /farm. Trò chuyện trực tiếp với bot tạo vườn riêng. Một phiên cho mỗi conversationId. Dùng userId do Zeplao xác nhận. Đồng bộ bằng widget_action và pushState gửi riêng từng người. Chạm bãi cỏ để di chuyển.
 - Giữ thư mục data trên ổ lưu bền vững. Sao lưu SQLite bằng công cụ backup SQLite. File kfarm.sqlite tách khỏi demo.sqlite. Không dùng chung KFARM_DB cho hai chế độ. Không chạy nhiều tiến trình polling cho cùng bot.
 
