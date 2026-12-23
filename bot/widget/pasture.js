@@ -1,7 +1,7 @@
-// Position in the original 1036 x 803 scene, measured at the animal's feet.
+// Free-roaming QFarm pasture. Positions live in the original 1036 x 803
+// scene coordinate space; the DOM renders them as percentages so the stage
+// can scale without changing the field logic.
 const herd=new Map()
-const hasAnimalArt=id=>art[id]==='.webp'
-const animalSrc=(id,pose='idle')=>'assets/'+id+(pose==='idle'?'':'-'+pose)+'.webp?v=10'
 let pastureFrame
 function mountHerd(){
  cancelAnimationFrame(pastureFrame)
@@ -17,25 +17,17 @@ function mountHerd(){
       vx:i%2?1:-1,vy:i%3?1:-1,time:1+Math.random()*3,speed:31+Math.random()*16}
    herd.set(i,a)
   }
-  const img=el.querySelector('img')
-  if(img&&hasAnimalArt(a.id)){
-   img.loading='eager'
-   for(const direction of ['up','down'])new Image().src=animalSrc(a.id,direction)
-  }
-  let drag=null,pose='',suppressClick=false
+  el.innerHTML=picture(a.id,80)
+  let drag=null,suppressClick=false
   const paint=()=>{
    el.style.left=a.x/10.36+'%'
    el.style.top=a.y/8.03+'%'
    el.style.zIndex=drag?45:Math.floor(a.y/20)
-   const next=drag||!a.vx?'idle':a.vy>0?'down':'up'
-   if(img&&next!==pose){
-    pose=next
-    if(hasAnimalArt(a.id))img.src=animalSrc(a.id,pose)
-   }
-   if(img)img.style.transform=a.vx>0?'scaleX(-1)':'none'
+   const art=el.querySelector('.sprite')
+   if(art)art.style.transform=a.vx>0?'scaleX(-1)':'none'
   }
-  // Dùng property handler để mountHerd() có thể chạy lại trên cùng nút sau một
-  // pushState mà không chồng thêm listener cũ.
+  // Property handlers replace, rather than add to, the same node after a
+  // pushState redraw. This avoids duplicated pointer listeners.
   el.onpointerdown=e=>{
    if(e.button!==0||drag)return
    suppressClick=false
@@ -58,7 +50,8 @@ function mountHerd(){
    if(drag.moved){suppressClick=true;a.vx=a.vy=0;a.time=1.4}
    drag=null;paint()
   }
-  // Open details on the native click so a touch cannot also hit a dialog action.
+  // Open details on the native click so a touch drag cannot also hit a
+  // dialog action.
   el.onpointerup=release
   el.onpointercancel=release
   el.onlostpointercapture=release

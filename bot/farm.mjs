@@ -2,9 +2,10 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import './widget/catalog.js'
-const {catalog,unlock,gates,levelOf,plotLevelFor,goods,category}=globalThis.kfarmRules
+const {catalog,items,unlock,gates,levelOf,plotLevelFor,goods,category}=globalThis.kfarmRules
 const emptyFarm=()=>({gold:5000,xp:0,rev:0,farms:[24,18,18].map(n=>Array(n).fill(null)),logs:[]})
-const emptyUser=()=>({gems:0,owned:[],wear:[null,null,null]})
+const emptyUser=()=>({gems:0,owned:[],wear:[null,null,null],bag:{}})
+const normalizeUser=user=>({...emptyUser(),...user,bag:{...user?.bag}})
 const cycle=(id,now)=>{
  const duration=20+5*unlock[id]
  return {id,duration,end:now+duration*1000}
@@ -22,10 +23,36 @@ function change(farm,user,a,now){
   user.wear[category(a.id)]=a.id
   return {text:'Đã trang bị '+name,personal:true}
  }
+ if(a.type==='sell'){
+  if(farm.rev!==a.rev)return fail('Vườn vừa thay đổi ở chỗ khác. Đã đồng bộ lại, bạn thử lại nhé.')
+  const bag=user.bag||(user.bag={})
+  const ids=a.id===undefined?Object.keys(bag):[a.id]
+  if(typeof a.id!=='string'&&a.id!==undefined)return fail('Sản phẩm cần bán không hợp lệ.')
+  if(!ids.length)return fail('Kho chưa có sản phẩm nào để bán.')
+  let total=0
+  const sold=[]
+  for(const id of ids){
+   const qty=bag[id]
+   if(typeof id!=='string'||!Number.isInteger(qty)||qty<=0){
+    if(a.id!==undefined)return fail('Trong kho không có sản phẩm này.')
+    continue
+   }
+   const item=items[id]
+   if(!item)return fail('Sản phẩm này không có trong kho.')
+   const value=qty*item[4]
+   total+=value
+   sold.push({id,qty,value})
+   delete bag[id]
+  }
+  if(!sold.length)return fail('Kho chưa có sản phẩm nào để bán.')
+  farm.gold+=total
+  farm.rev++
+  return {sold,total,text:'bán '+sold.length+' loại nông sản • +'+total+' xu chung',type:'sell'}
+ }
  const k=a.k,l=levelOf(farm.xp)
  if(!Number.isInteger(k)||!farm.farms[k])return fail('Khu vườn này không tồn tại.')
  if(l<gates[k])return fail('Chưa mở khu này — cần đạt cấp '+gates[k]+'.')
- if(a.type!=='fill'&&a.type!=='care'&&a.type!=='harvest')return fail('Thao tác không hợp lệ.')
+ if(a.type!=='fill'&&a.type!=='care'&&a.type!=='harvest'&&a.type!=='clear')return fail('Thao tác không hợp lệ.')
  if(farm.rev!==a.rev)return fail('Vườn vừa thay đổi ở chỗ khác. Đã đồng bộ lại, bạn thử lại nhé.')
  if(a.index!==undefined&&(!Number.isInteger(a.index)||a.index<0||a.index>=farm.farms[k].length))return fail('Ô này không tồn tại.')
  const cells=[]
@@ -49,13 +76,19 @@ function change(farm,user,a,now){
    if(p.end<=now){no('Cây đã chín rồi — không cần chăm nữa.');return}
    if(p.cared){no('Ô này đã được chăm sóc rồi.');return}
    p.cared=true;p.end-=8000
-  }else{
+  }else if(a.type==='harvest'){
    if(!p){no('Ô này đang trống.');return}
    if(p.end>now){no('Chưa chín — còn '+Math.ceil((p.end-now)/1000)+' giây.');return}
    const [, , ,qty,price]=catalog[k].find(row=>row[0]===p.id)
-   coins+=qty*price
+   // The web port follows QFarm's warehouse loop by default. Omitting
+   // `store` keeps the original auto-sell contract used by the bot API.
+   if(a.store===true)user.bag[p.id]=(user.bag[p.id]||0)+qty
+   else coins+=qty*price
    xp+=20+2*(unlock[p.id]-1)
    plots[i]=k===1?cycle(p.id,now):null
+  }else{
+   if(!p){no('Ô này đang trống.');return}
+   plots[i]=null
   }
   cells.push(i)
  })
@@ -65,7 +98,8 @@ function change(farm,user,a,now){
  }
  farm.rev++
  const n=cells.length
- const text=xp?'thu '+n+' ô • +'+coins+' xu chung • +'+n+' 💎':a.type==='care'?'chăm '+n+' ô • −8 giây':(k?'thả giống ':'gieo ')+n+' ô • '+coins+' xu'
+ const stored=a.type==='harvest'&&a.store===true
+ const text=xp?'thu '+n+' ô • '+(stored?'vào kho':'+'+coins+' xu chung')+' • +'+n+' 💎':a.type==='care'?'chăm '+n+' ô • −8 giây':a.type==='clear'?'dọn '+n+' ô':(k?'thả giống ':'gieo ')+n+' ô • '+coins+' xu'
  return {k,cells,text,type:a.type}
 }
 
@@ -90,7 +124,7 @@ export class FarmStore{
  state(id,uid){
   const room=this.room(id)
   const people=Array.from(room,([key,p])=>({id:key,name:p.name,x:p.x,y:p.y,wear:this.get('user:'+key,emptyUser()).wear}))
-  return {farm:this.get('farm:'+id,emptyFarm()),now:this.now(),people,me:{id:uid,...this.get('user:'+uid,emptyUser())}}
+  return {farm:this.get('farm:'+id,emptyFarm()),now:this.now(),people,me:{id:uid,...normalizeUser(this.get('user:'+uid,emptyUser()))}}
  }
  act(id,who,a){
   const uid=who.userId,room=this.room(id),now=this.now()
@@ -107,7 +141,7 @@ export class FarmStore{
   if(!a||typeof a.nonce!=='string'||!a.nonce.length||a.nonce.length>80)return {only:true,error:true,text:'Thao tác thiếu mã chống lặp.'}
   this.db.exec('BEGIN IMMEDIATE')
   try{
-   const farm=this.get('farm:'+id,emptyFarm()),user=this.get('user:'+uid,emptyUser())
+   const farm=this.get('farm:'+id,emptyFarm()),user=normalizeUser(this.get('user:'+uid,emptyUser()))
    const recent=this.get('seen:'+uid,[])
    if(recent.includes(a.nonce)){
     this.db.exec('COMMIT')

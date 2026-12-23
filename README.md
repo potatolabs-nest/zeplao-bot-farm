@@ -1,6 +1,6 @@
 # KFarm
 
-KFarm có hai bản chơi. Bản web lưu vườn trong trình duyệt. Bản bot cho phép các thành viên trong cùng cuộc trò chuyện chăm sóc một vườn chung.
+KFarm có hai bản chơi. Bản web lưu vườn trong trình duyệt. Bản bot cho phép các thành viên trong cùng cuộc trò chuyện chăm sóc một vườn chung. Widget của bot đã được port giao diện và vòng chơi QFarm 7.0 sang web; không cần Adobe Flash.
 
 ## Chơi một mình
 
@@ -23,9 +23,11 @@ npm test
 npm run demo
 ```
 
-Mở [An](http://127.0.0.1:8010/?group=vuon&user=An) và [Bình](http://127.0.0.1:8010/?group=vuon&user=Binh) trong hai tab. Cho An gieo rồi dùng tab Bình để tưới và thu hoạch. Vàng và XP thuộc về vườn. Người thu nhận một kim cương mỗi ô để mua đồ cá nhân.
+Mở [An](http://127.0.0.1:8010/?group=vuon&user=An) và [Bình](http://127.0.0.1:8010/?group=vuon&user=Binh) trong hai tab. Cho An gieo rồi dùng tab Bình để tưới và thu hoạch. Nông sản vào Nhà kho; bán ở đó để cộng xu cho cả vườn. XP thuộc về vườn, còn người thu nhận một kim cương mỗi ô để mua đồ cá nhân.
 
 Bản thử nhận tên người chơi qua URL. Chỉ dùng trên máy cá nhân. Xem [hướng dẫn tích hợp Zeplao](bot/README.md) để dùng danh tính do nền tảng xác nhận.
+
+Xem [ghi chú port QFarm](bot/QFARM_PORT.md) để biết phần nào của bản Flash đã được đưa lên web và giới hạn hiện tại.
 
 ## Giấy phép bên thứ ba
 

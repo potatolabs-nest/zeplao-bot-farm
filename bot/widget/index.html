@@ -1,15 +1,42 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="assets/c1.webp"><title>KFarm • Nông trại vui vẻ</title>
-<link rel="stylesheet" href="game.css?v=16">
-<link rel="stylesheet" href="qfarm.css?v=1">
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="assets/c2.webp">
+<title>KFarm • Nông trại vui vẻ</title>
+<link rel="stylesheet" href="game.css?v=30">
+<link rel="stylesheet" href="qfarm.css?v=30">
+</head>
 <body>
-<main>
-<header><button onclick="panel('log')" class="user" title="Cấp độ và kinh nghiệm"><span class="crest" aria-hidden="true"></span><span class="ustat"><span id="level"></span><small id="xp"></small></span></button><nav></nav><button class="coin" onclick="panel('log')" title="Xu chung của vườn"><span class="coin-ico" aria-hidden="true"></span><span id="money"></span><small class="unit">xu</small></button><button class="coin" id="wallet" onclick="panel('me')" title="Kim cương riêng của bạn"><span class="gem-ico" aria-hidden="true"></span><span id="gems">0</span></button></header><div id="status">Đang vào vườn…</div><div id="people"></div>
-<div id="field"></div>
-<aside></aside>
-<footer></footer>
-<div id="toast" role="status" aria-live="polite"></div>
+<main id="app">
+ <div id="field"></div>
+ <div id="people"></div>
+ <header>
+  <div class="brand" aria-hidden="true">KFarm<small>NÔNG TRẠI</small></div>
+  <button type="button" class="user" onclick="panel('log')" title="Cấp độ, kinh nghiệm và sổ nhật ký">
+   <span class="crest" aria-hidden="true"></span>
+   <span class="ustat">
+    <span class="uline"><b id="who">Nông dân</b><span id="level">Cấp 1</span></span>
+    <span class="xpbar" aria-hidden="true"><i id="xpfill"></i></span>
+    <small id="xp">0 / 80 XP</small>
+   </span>
+  </button>
+  <nav aria-label="Khu chơi"></nav>
+  <button type="button" class="coin" onclick="panel('log')" title="Xu chung của cả vườn"><span class="coin-ico" aria-hidden="true"></span><span id="money">0</span><small class="unit">xu</small></button>
+  <button type="button" class="coin" onclick="panel('me')" title="Kim cương riêng của bạn"><span class="gem-ico" aria-hidden="true"></span><span id="gems">0</span></button>
+ </header>
+ <aside></aside>
+ <footer></footer>
+ <div id="status" role="status">Đang vào vườn…</div>
+ <div id="toast" role="status" aria-live="polite"></div>
 </main>
-<dialog><button class="close" onclick="box.close()" aria-label="Đóng">×</button><article></article></dialog>
-<script src="zeplao.js"></script><script src="catalog.js"></script><script src="pasture.js"></script><script src="pond.js"></script><script src="game.js"></script><script src="client.js"></script></body></html>
+<dialog id="box" aria-label="Cửa sổ trò chơi"><button type="button" class="close" onclick="box.close()" aria-label="Đóng">×</button><article></article></dialog>
+<script src="zeplao.js"></script>
+<script src="catalog.js"></script>
+<script src="pasture.js"></script>
+<script src="pond.js"></script>
+<script src="game.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
