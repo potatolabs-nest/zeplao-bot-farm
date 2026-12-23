@@ -166,3 +166,15 @@ test('QFarm catalog and land operations are available in the shared store',()=>{
  assert.equal(r.error,true)
  assert.equal(get().farm.gold,before)
 })
+
+test('QFarm background themes are shared and validated',()=>{
+ const {act,get}=fixture()
+ assert.equal(get().farm.theme,'1')
+ const r=act('a','theme',{id:'809'})
+ assert.equal(r.error,undefined)
+ assert.equal(get().farm.theme,'809')
+ assert.equal(get('b').farm.theme,'809')
+ const bad=act('a','theme',{id:'not-a-theme'})
+ assert.equal(bad.error,true)
+ assert.equal(get().farm.theme,'809')
+})

@@ -2,6 +2,14 @@ const $=s=>document.querySelector(s), box=$('dialog'), content=$('article')
 const fmt=n=>Number(n||0).toLocaleString('vi-VN')
 const names=['Nông trại','Trang trại','Ao cá']
 const navThumb=['c2','a1001','f2']
+const THEMES=[
+ ['1','Đồng quê','qfarm-scene.webp'],
+ ['85','Quảng trường ngọt ngào','qfarm-theme-85.webp'],
+ ['309','Đồi cỏ mây','qfarm-theme-309.webp'],
+ ['321','Xứ sở kẹo ngọt','qfarm-theme-321.webp'],
+ ['809','Mỏ pha lê biển sâu','qfarm-theme-809.webp'],
+ ['900','Bánh răng thời gian','qfarm-theme-900.webp']
+]
 const ATLASES=[{file:'crops-atlas.webp',cols:32,rows:24},{file:'animals-atlas.webp',cols:32,rows:10},{file:'fish-atlas.webp',cols:32,rows:1}]
 // Four catalog rows do not have a source image in the web asset set. They stay
 // in the shop with a clear fallback instead of turning into broken images.
@@ -70,7 +78,8 @@ function farmScene(){
   const x=i%6,y=Math.floor(i/6),locked=plotLevelFor(0,i)>level(),stage=p?stageOf(p):0
   return `<button type="button" class="plot ${locked?'locked':''} ${p?.cared?'wet':''}" style="left:${100*(352+76.5*(x-y))/1024}%;top:${100*(320+38.25*(x+y))/800}%" onclick="enterSlot(0,${i})" title="${locked?'Mở cấp '+plotLevelFor(0,i):p?items[p.id][1]:'Ô trống'}"><span class="soil"></span>${p?cropStage(p.id,stage):''}</button>`
  }).join('')
- return '<img class="qfarm-scene" alt="" src="assets/qfarm-scene.webp">'+field
+ const theme=THEMES.find(t=>t[0]===(s.theme||'1'))||THEMES[0]
+ return '<img class="qfarm-scene" alt="" src="assets/'+theme[2]+'">'+field
 }
 function navIcon(i){
  if(i===0)return '<img src="assets/qf-farm.png" alt="">'
@@ -97,7 +106,7 @@ function draw(){
  $('nav').innerHTML=names.map((n,i)=>{
   const locked=l<gates[i],tip=locked?'Cần đạt cấp '+gates[i]+' để mở '+n:n
   return `<button type="button" class="btn nav-btn ${s.k===i?'active ':''}${locked?'locked':''}" title="${tip}" aria-label="${tip}" onclick="visit(${i})"><span class="nav-ico">${navIcon(i)}</span><span class="nav-label">${n}</span></button>`
- }).join('')
+ }).join('')+'<button type="button" class="btn nav-btn" title="Đổi cảnh vườn" aria-label="Đổi cảnh vườn" onclick="panel(\'theme\')"><span class="nav-ico"><img src="assets/qf-decorate.png" alt=""></span><span class="nav-label">Đổi cảnh</span></button>'
  cancelAnimationFrame(pastureFrame)
  $('#field').className='k'+s.k+(s.k===0?' '+(s.soil||''):'')
  if(s.k===1){
@@ -148,6 +157,7 @@ function openShop(k){
  if(i===undefined)return notice('Không còn ô trống nào để gieo ở cấp hiện tại.','error')
  panel('shop',i)
 }
+function setTheme(id){send('theme',{id},{close:false})}
 function slot(i){
  if(plotLevel(i)>level())return notice('Cần đạt cấp '+plotLevel(i)+' để mở ô này.','error')
  const p=plots()[i]
@@ -226,10 +236,14 @@ function panel(kind,index){
    const active=me.wear.includes(id),owned=me.owned.includes(id),disabled=active||(!owned&&me.gems<price)
    return `<button type="button" class="good ${active?'active':''}" ${disabled?'disabled':''} onclick="buy('${id}')"><b>${emoji}</b><span>${name}</span><small>${active?'Đang dùng':owned?'Trang bị':fmt(price)+' 💎'}</small></button>`
   }).join('')+'</div>'
+ }else if(kind==='theme'){
+  title='Đổi cảnh vườn'
+  const current=s.theme||'1'
+  html='<p>Chọn cảnh nền cho vườn chung. Cảnh đổi ngay cho mọi người trong nhóm, vườn và cây trồng giữ nguyên.</p><div class="theme-grid">'+THEMES.map(([id,name,file])=>`<button type="button" class="theme-card ${current===id?'active':''}" onclick="setTheme('${id}')"><img src="assets/${file}" alt=""><span>${name}</span>${current===id?'<b>Đang dùng</b>':''}</button>`).join('')+'</div>'
  }else if(kind==='log'){
   title='Sổ nhật ký'
   const online=(people||[]).map(p=>esc(p.name)).join(', ')||'Chỉ có bạn'
-  html='<div class="rule"><b>Nông trại</b> Cùng gieo, tưới và thu hoạch. Vàng và XP thuộc về cả vườn.</div><div class="rule"><b>Nhà kho</b> Thu hoạch đưa nông sản vào kho. Bán ở Nhà kho để lấy xu chung.</div><div class="rule"><b>Kim cương</b> Người thu hoạch nhận một 💎 mỗi ô để mua trang bị riêng.</div><hr><p><b>Đang chơi:</b> '+online+'</p>'+(s.logs||[]).map(l=>'<p class="logline">'+esc(l)+'</p>').join('')
+  html='<div class="rule"><b>Nông trại</b> Cùng gieo, tưới và thu hoạch. Vàng và XP thuộc về cả vườn.</div><div class="rule"><b>Nhà kho</b> Thu hoạch đưa nông sản vào kho. Bán ở Nhà kho để lấy xu chung.</div><div class="rule"><b>Kim cương</b> Người thu hoạch nhận một 💎 mỗi ô để mua trang bị riêng.</div><hr><p><b>Đang chơi:</b> '+online+'</p>'+btn('Đổi cảnh vườn',"panel('theme')")+(s.logs||[]).map(l=>'<p class="logline">'+esc(l)+'</p>').join('')
  }else{
   kind='log';panel(kind,index)
   return

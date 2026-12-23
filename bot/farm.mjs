@@ -3,7 +3,12 @@ import {mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import './widget/catalog.js'
 const {catalog,items,unlock,gates,levelOf,plotLevelFor,goods,category}=globalThis.kfarmRules
-const emptyFarm=()=>({gold:5000,xp:0,rev:0,farms:[24,18,18].map(n=>Array(n).fill(null)),logs:[]})
+const THEME_IDS=new Set(['1','85','309','321','809','900'])
+const emptyFarm=()=>({gold:5000,xp:0,rev:0,theme:'1',farms:[24,18,18].map(n=>Array(n).fill(null)),logs:[]})
+const normalizeFarm=farm=>{
+ if(!THEME_IDS.has(farm?.theme))farm.theme='1'
+ return farm
+}
 const emptyUser=()=>({gems:0,owned:[],wear:[null,null,null],bag:{}})
 const normalizeUser=user=>({...emptyUser(),...user,bag:{...user?.bag}})
 const cycle=(id,now)=>{
@@ -22,6 +27,13 @@ function change(farm,user,a,now){
   }
   user.wear[category(a.id)]=a.id
   return {text:'Đã trang bị '+name,personal:true}
+ }
+ if(a.type==='theme'){
+  if(farm.rev!==a.rev)return fail('Vườn vừa thay đổi ở chỗ khác. Đã đồng bộ lại, bạn thử lại nhé.')
+  if(typeof a.id!=='string'||!THEME_IDS.has(a.id))return fail('Cảnh vườn này không có trong bộ sưu tập.')
+  farm.theme=a.id
+  farm.rev++
+  return {type:'theme',theme:a.id,text:'đổi cảnh vườn'}
  }
  if(a.type==='sell'){
   if(farm.rev!==a.rev)return fail('Vườn vừa thay đổi ở chỗ khác. Đã đồng bộ lại, bạn thử lại nhé.')
@@ -124,7 +136,8 @@ export class FarmStore{
  state(id,uid){
   const room=this.room(id)
   const people=Array.from(room,([key,p])=>({id:key,name:p.name,x:p.x,y:p.y,wear:this.get('user:'+key,emptyUser()).wear}))
-  return {farm:this.get('farm:'+id,emptyFarm()),now:this.now(),people,me:{id:uid,...normalizeUser(this.get('user:'+uid,emptyUser()))}}
+  const farm=normalizeFarm(this.get('farm:'+id,emptyFarm()))
+  return {farm,now:this.now(),people,me:{id:uid,...normalizeUser(this.get('user:'+uid,emptyUser()))}}
  }
  act(id,who,a){
   const uid=who.userId,room=this.room(id),now=this.now()
@@ -141,7 +154,7 @@ export class FarmStore{
   if(!a||typeof a.nonce!=='string'||!a.nonce.length||a.nonce.length>80)return {only:true,error:true,text:'Thao tác thiếu mã chống lặp.'}
   this.db.exec('BEGIN IMMEDIATE')
   try{
-   const farm=this.get('farm:'+id,emptyFarm()),user=normalizeUser(this.get('user:'+uid,emptyUser()))
+   const farm=normalizeFarm(this.get('farm:'+id,emptyFarm())),user=normalizeUser(this.get('user:'+uid,emptyUser()))
    const recent=this.get('seen:'+uid,[])
    if(recent.includes(a.nonce)){
     this.db.exec('COMMIT')
