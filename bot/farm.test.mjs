@@ -62,3 +62,32 @@ test('Zeplao shares a session, uses verified sender, targets private pushes and 
  }
  await send('g',{closed:true});assert.equal(get().people.length,1)
 })
+
+test('thao tác hỏng trả đúng lý do, không đổi vườn',()=>{
+ const {act,get}=fixture()
+ let r=act('a','fill',{index:0})
+ assert.equal(r.error,true);assert.equal(r.only,true);assert.match(r.text,/chưa mở khóa/)
+ assert.equal(get().farm.gold,5000)
+ r=act('a','care',{index:7})
+ assert.equal(r.error,true);assert.equal(r.text,'Ô này đang trống.')
+ r=act('a','fill',{index:7});assert.ok(r.cells)
+ r=act('a','care',{index:7});assert.ok(r.cells)
+ r=act('a','care',{index:7})
+ assert.equal(r.error,true);assert.match(r.text,/đã được chăm sóc rồi/)
+ r=act('a','harvest',{index:7})
+ assert.equal(r.error,true);assert.match(r.text,/Chưa chín — còn \d+ giây/)
+ const rev=get().farm.rev
+ r=act('a','fill',{index:7,rev:rev-1})
+ assert.equal(r.error,true);assert.match(r.text,/vừa thay đổi/)
+ assert.equal(get().farm.rev,rev)
+ r=act('a','buy',{id:'villa'})
+ assert.equal(r.error,true);assert.match(r.text,/Không đủ kim cương/)
+ // Cùng nonce: không chạy lại thao tác, có lời giải thích riêng.
+ const f=fixture()
+ const first=f.act('a','fill',{nonce:'same'})
+ assert.ok(first.cells)
+ const after=f.get().farm.rev
+ const dup=f.act('a','fill',{nonce:'same'})
+ assert.equal(dup.error,true);assert.match(dup.text,/đã được gửi rồi/)
+ assert.equal(f.get().farm.rev,after)
+})

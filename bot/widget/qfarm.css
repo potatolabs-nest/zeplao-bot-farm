@@ -1,0 +1,95 @@
+/* QFarm skin — bảng màu, khung cửa sổ, nút và icon lấy từ bản QFarm 7.0 gốc.
+   Giữ nguyên toạ độ bố cục của game.css; file này chỉ đổi chất liệu giao diện. */
+
+body{font:bold 13px/1.3 Tahoma,Verdana,Arial,sans-serif;color:#3c270f;background:#1f4428}
+button:focus-visible{outline:2px solid #fff3a0;outline-offset:2px}
+
+/* Nút bấm: huy hiệu cam/vàng kiểu QFarm thay cho pill be nhựa. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 12px;border:2px solid #7d4a18;border-radius:7px;background:linear-gradient(#ffdb61,#f3a617);box-shadow:inset 0 1px #fffbd0,0 2px 0 #754311,0 3px 5px #2f1c0b33;color:#552b00;font-size:13px;font-weight:bold;line-height:1.2;text-shadow:0 1px #fff1b3;scale:none;cursor:pointer;transition:filter .12s,transform .06s,box-shadow .06s}
+.btn:hover{filter:brightness(1.07);scale:none}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 1px #fffbd0,0 1px 0 #754311;scale:none}
+.btn.green{background:linear-gradient(#a4de4a,#4d9b20);border-color:#2d6411;color:#fff;text-shadow:0 1px 1px #315d18;box-shadow:inset 0 1px #e0ffad,0 2px 0 #2d5510,0 3px 5px #1f310833}
+.btn.green:hover{filter:brightness(1.06)}
+.btn:disabled{filter:grayscale(.45);opacity:.7;cursor:default;scale:none}
+
+/* Header: bảng cấp + thanh kinh nghiệm, tab giấy kem, ví xu/kim cương. */
+header .user,header .coin{background:linear-gradient(#fffce9,#f3de9a);border:2px solid #765024;border-radius:8px;box-shadow:inset 0 1px #fffef3,0 2px 0 #4b3215,0 4px 6px #1b120744;color:#4a2b0f;padding:5px 11px;scale:none}
+header .user:hover,header .coin:hover{filter:brightness(1.05);scale:none}
+header .user{padding:4px 13px 12px 6px;gap:5px;position:relative;overflow:hidden;text-align:left}
+header .user .crest{width:30px;height:30px;flex:none;background:url(assets/qf-level.png) center/contain no-repeat}
+header .user .ustat{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;gap:1px}
+header .user #level{font-size:13px;color:#5a3410}
+header .user small{display:block;color:#6a4a20;font-size:11px}
+header .user:after{content:"";position:absolute;left:7px;right:7px;bottom:4px;width:auto;height:5px;border-radius:3px;border:1px solid #7c5726;background:linear-gradient(90deg,#ffe236 0 var(--progress),#806137 var(--progress) 100%);box-shadow:inset 0 1px #fff7;transition:background .3s}
+header .coin{display:inline-flex;align-items:center;gap:5px;font-size:14px}
+header .coin small.unit{font-size:10px;color:#7c5a22;margin-left:-3px}
+header #money{font-size:15px;letter-spacing:.2px}
+header .coin-ico{width:18px;height:18px;flex:none;display:inline-block;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7a8 0 12%,#ffd23e 13% 38%,#e9a20c 40% 70%,#9d6200 72%);box-shadow:inset 0 0 0 1.5px #ffe875,0 1px 0 #6c4400}
+header .gem-ico{width:17px;height:17px;flex:none;display:inline-block;background:linear-gradient(135deg,#d6f8ff 0 18%,#54d9ff 20% 44%,#1aa4e8 46% 70%,#0a68a8 72%);clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);filter:drop-shadow(0 1px 0 #0b3d58)}
+
+header nav{margin:auto;display:flex;gap:4px}
+header nav .btn{padding:6px 14px;min-width:0;border:2px solid #7d5a2c;border-radius:7px 7px 5px 5px;background:linear-gradient(#fff8d4,#ead19a);box-shadow:inset 0 1px #fffcef,0 2px 0 #5b3d17,0 3px 5px #2e200c33;color:#59340f;text-shadow:0 1px #fff8d2;font-size:13px}
+header nav .btn:hover{filter:brightness(1.04)}
+header nav .btn.active{background:linear-gradient(#f1a41c,#cf6908);border-color:#69390a;color:#fffbe4;text-shadow:0 1px 1px #6b3708;box-shadow:inset 0 1px #ffe379,0 2px 0 #6b3a0d,0 3px 5px #2e200c33}
+.gate{font-size:10px;font-weight:normal;opacity:.78;margin-left:3px}
+
+/* Thanh công cụ dưới cùng: thanh QFarm + các icon tròn có viền xanh. */
+footer{bottom:1.5%;left:50%;padding:3px 14px 5px;background:url(assets/qf-toolbar.png) center/100% 100% no-repeat;border-radius:14px;box-shadow:0 4px 7px #13200b66;gap:2px}
+footer .btn,main:has(.k0) footer .btn{flex-direction:column;gap:0;padding:2px 8px 3px;min-width:64px;border:0;border-radius:6px;background:transparent;box-shadow:none;color:#573813;font-size:12px;line-height:1.25;text-shadow:0 1px #fff8d5;scale:none}
+footer .btn:hover{filter:brightness(1.08);background:linear-gradient(#ffffff33,#ffffff00);scale:none}
+footer .btn.green,footer .btn.green:hover{background:transparent;color:#2d5b12;text-shadow:0 1px #fff8d5;box-shadow:none}
+footer .btn.green:hover{background:linear-gradient(#ffffff55,#ffffff0a)}
+footer .btn .ticon{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto;pointer-events:none;filter:drop-shadow(0 2px 1px #1d2a1244)}
+footer .btn.green .ticon{filter:drop-shadow(0 0 3px #f5ffb1) drop-shadow(0 2px 1px #1d2a1244)}
+
+/* Cửa sổ/dialog: dùng lại WindowBg nguyên bản của QFarm (viền xanh, thanh tiêu đề). */
+dialog{width:min(680px,96vw);max-height:85dvh;overflow:visible;padding:0;border:28px solid transparent;border-image:url(assets/qf-window.png) 28 10 10 10 fill / 28px 10px 10px 10px stretch;background:transparent;color:#3c270f;border-radius:0;box-shadow:0 12px 32px #1a120a88;font-size:13px}
+dialog::backdrop{background:#10261d99;backdrop-filter:blur(2px)}
+dialog article{padding:16px 12px 16px;line-height:1.45;max-height:calc(85dvh - 70px);overflow:auto}
+dialog h2{position:absolute;top:-25px;left:18px;right:50px;margin:0;font-size:16px;line-height:22px;color:#fff;text-shadow:0 1px 1px #0d7ca6;letter-spacing:.2px}
+dialog hr{border:0;border-top:1px dashed #a6c8d9;margin:10px 0}
+dialog p{margin:8px 0}
+dialog .close{position:absolute;right:16px;top:-24px;width:22px;height:22px;padding:0;border:0;border-radius:0;background:url(assets/qf-close.png) center/18px no-repeat;box-shadow:none;color:transparent;font-size:0;line-height:0;scale:none}
+dialog .close:hover{filter:brightness(1.35);scale:none}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:51dvh;overflow:auto;padding:4px}
+.grid .btn{flex-direction:column;font-size:12px;padding:5px 6px;border-radius:6px;gap:2px;line-height:1.25;text-shadow:0 1px #fff1b3}
+.grid .btn.green{text-shadow:0 1px 1px #315d18}
+.grid .btn img{height:64px;max-width:100%;object-fit:scale-down}
+.grid .btn span{font-size:11px;color:#8a5a1e;text-shadow:none}
+.grid .btn.green span{color:#f0ffc0}
+.grid .btn:disabled{opacity:1;filter:none;background:linear-gradient(#eee5cb,#d8c9a7);border-color:#8f7c5e;color:#8f7d61;text-shadow:none;box-shadow:none}
+
+/* Toast: một thông điệp duy nhất, có biểu tượng cảnh báo của QFarm. */
+#toast{top:auto;bottom:15%;display:flex;align-items:center;gap:7px;max-width:min(620px,86%);padding:7px 14px;background:linear-gradient(#fffce8,#f4e7bf);color:#4a2d11;border:2px solid #9a6a2c;border-radius:8px;box-shadow:inset 0 1px #fff,0 2px 0 #6e4a21,0 5px 12px #0003;font-size:13px;font-weight:bold;text-shadow:none;text-align:left}
+#toast::before{content:"";width:22px;height:22px;flex:none;background:url(assets/qf-tip.png) center/contain no-repeat}
+#toast[data-kind="error"]{border-color:#a64120;background:linear-gradient(#fff3e3,#f6d3c1);color:#5b1d08}
+#toast[data-kind="error"]::before{background-image:url(assets/qf-error.png)}
+#toast:empty{display:none}
+
+#status{background:linear-gradient(#fffce8,#f4e7bf);color:#593c15;border:2px solid #906333;border-radius:6px;padding:5px 14px;box-shadow:0 2px 0 #5b3a18;font-size:12px}
+#people .farmer span{background:#f6e6a8e8;color:#4a2e0e;border:2px solid #7d5928;border-radius:5px;box-shadow:inset 0 1px #fff,0 2px 0 #5f411d;text-shadow:0 1px #fff9d0}
+#people .farmer.mine span{background:#ffd34b;color:#442400}
+
+@media(max-width:850px),(max-height:550px){
+ header .user{padding:3px 8px 10px 4px}
+ header .user .crest{width:24px;height:24px}
+ header .user #level{font-size:11px}
+ header .user small{display:none}
+ header .coin{font-size:12px;padding:5px 7px}
+ header .coin-ico{width:15px;height:15px}
+ header .gem-ico{width:14px;height:14px}
+ header nav .btn{font-size:11px;padding:5px 8px}
+ footer .btn,main:has(.k0) footer .btn{min-width:52px;font-size:10px;padding:1px 4px}
+ footer .btn .ticon{width:32px;height:32px}
+ dialog h2{font-size:14px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ footer .btn,main:has(.k0) footer .btn{min-width:0}
+ footer .btn .ticon{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){
+ .plot img,.swimmer img,.petal{animation:none}
+ .farmer{transition:none}
+}
+body.busy main{cursor:progress}

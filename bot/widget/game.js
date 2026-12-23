@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s), box=$('dialog'), content=$('article')
-const fmt=n=>n.toLocaleString('vi-VN'),icon=id=>'<i data-lucide="'+id+'"></i>'
-const names=['Nông trại','Trang trại','Ao cá'],icons=['sprout','rabbit','fish']
-const btn=(label,action,cls='')=>`<button class="${cls}" onclick="${action.replaceAll('"','&quot;')}">${label}</button>`
+const fmt=n=>n.toLocaleString('vi-VN')
+const names=['Nông trại','Trang trại','Ao cá']
+const btn=(label,action,cls='')=>`<button class="btn ${cls}" onclick="${action.replaceAll('"','&quot;')}">${label}</button>`
 const picture=id=>!art[id]?'<span title="Thiếu hình gốc">'+(id[0]==='a'?'🐾':'🌼')+'</span>':`<img alt="" loading="lazy" src="${id[0]==='a'?animalSrc(id):'assets/'+id+art[id]}" >`
 
 let s,me,timer,delta=0
@@ -10,13 +10,15 @@ const cost=id=>items[id][2]
 const plotLevel=i=>plotLevelFor(s.k,i)
 const threshold=l=>40*l*(l-1)
 function visit(k){
- if(level()<gates[k])return notice(names[k]+' mở ở cấp '+gates[k])
+ if(level()<gates[k])return notice('Cần đạt cấp '+gates[k]+' để mở '+names[k]+'.','error')
  clearTimeout(timer);$('#toast').textContent='';document.querySelectorAll('.fx').forEach(el=>el.remove())
  s.k=k;draw()
 }
 const plots=()=>s.farms[s.k], remaining=p=>Math.max(0,Math.ceil((p.end-(Date.now()+delta))/1000))
-function notice(msg){
- clearTimeout(timer);$('#toast').textContent=msg;timer=setTimeout(()=>$('#toast').textContent='',2300)
+function notice(msg,kind){
+ clearTimeout(timer);const t=$('#toast');t.textContent=msg;t.dataset.kind=kind||''
+ t.setAttribute('role',kind==='error'?'alert':'status')
+ timer=setTimeout(()=>{t.textContent='';t.dataset.kind=''},2300)
 }
 function draw(){
 
@@ -26,7 +28,7 @@ function draw(){
  $('#level').textContent='Cấp '+l
  $('#xp').textContent=(s.xp-threshold(l))+' / '+80*l+' XP'
  $('.user').style.setProperty('--progress',100*(s.xp-threshold(l))/(80*l)+'%')
- $('nav').innerHTML=names.map((n,i)=>btn(icon(l<gates[i]?'lock':icons[i])+n+(l<gates[i]?' · '+gates[i]:''),'visit('+i+')',s.k===i?'active':'')).join('')
+ $('nav').innerHTML=names.map((n,i)=>btn(n+(l<gates[i]?' <span class="gate">cần cấp '+gates[i]+'</span>':''),'visit('+i+')',(s.k===i?'active ':'')+(l<gates[i]?'locked':''))).join('')
  $('#field').className='k'+s.k+' '+(s.soil||'')
  cancelAnimationFrame(pastureFrame)
 
@@ -34,8 +36,8 @@ function draw(){
  $('#field').innerHTML=s.k===1?pastureScene():farmScene()
  if(s.k!==1)paintPond(s.bg)
  if(s.k===1)mountHerd()
- $('footer').innerHTML=[['store','Cửa hàng',"panel('shop')"],['shovel',s.k===1?'Thả đàn':s.k?'Thả giống':'Gieo hết','fill()'],['droplets',s.k?'Cho ăn':'Tưới nước','care()'],['wheat','Thu hết','harvest()'],['shirt','Cá nhân',"panel('me')"],['book-open','Nhật ký',"panel('log')"]].map(([ic,n,a],i)=>btn(icon(ic)+n,a,i===3?'green':'')).join('')
- lucide.createIcons();tick()
+ $('footer').innerHTML=[['shop','Cửa hàng',"panel('shop')"],['hoe',s.k===1?'Thả đàn':s.k?'Thả giống':'Gieo hết','fill()'],['water',s.k?'Cho ăn':'Tưới nước','care()'],['hand','Thu hết','harvest()'],['pack','Cá nhân',"panel('me')"],['log','Nhật ký',"panel('log')"]].map(([ic,n,a],i)=>btn('<img class="ticon" src="assets/qf-'+ic+'.png" alt="">'+n,a,i===3?'green':'')).join('')
+ tick()
 }
 function farmScene(){
  const field=s.farms[0].map((p,i)=>{
@@ -57,7 +59,7 @@ function openShop(k){
  if(k!==s.k)visit(k)
  if(level()<gates[k])return
  const i=order.find(i=>i<plots().length&&!plots()[i]&&plotLevel(i)<=level())
- if(i===undefined)return notice('Đã dùng hết chỗ ở cấp hiện tại')
+ if(i===undefined)return notice('Không còn ô trống nào để gieo ở cấp hiện tại.','error')
  panel('shop',i)
 }
 function pastureScene(){
@@ -131,7 +133,7 @@ function patchState(prev){
  tick()
 }
 function slot(i){
- if(plotLevel(i)>level())return notice('Đạt cấp '+plotLevel(i)+' để mở ô này')
+ if(plotLevel(i)>level())return notice('Cần đạt cấp '+plotLevel(i)+' để mở ô này.','error')
  let p=plots()[i]
  if(!p)return panel('shop',i)
  if(!remaining(p))return harvest(i)

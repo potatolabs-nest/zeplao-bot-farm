@@ -2,13 +2,14 @@
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="assets/c1.webp"><title>KFarm • Nông trại vui vẻ</title>
 <link rel="stylesheet" href="game.css?v=16">
+<link rel="stylesheet" href="qfarm.css?v=1">
 <body>
 <main>
-<header><button onclick="panel('log')" class="user"><i data-lucide="sprout"></i><span id="level"></span><small id="xp"></small></button><nav></nav><button class="coin" onclick="panel('log')"><i data-lucide="coins"></i><span id="money"></span></button><button class="coin" id="wallet" onclick="panel('me')">💎 0</button></header><div id="status">Đang vào vườn…</div><div id="people"></div>
+<header><button onclick="panel('log')" class="user" title="Cấp độ và kinh nghiệm"><span class="crest" aria-hidden="true"></span><span class="ustat"><span id="level"></span><small id="xp"></small></span></button><nav></nav><button class="coin" onclick="panel('log')" title="Xu chung của vườn"><span class="coin-ico" aria-hidden="true"></span><span id="money"></span><small class="unit">xu</small></button><button class="coin" id="wallet" onclick="panel('me')" title="Kim cương riêng của bạn"><span class="gem-ico" aria-hidden="true"></span><span id="gems">0</span></button></header><div id="status">Đang vào vườn…</div><div id="people"></div>
 <div id="field"></div>
 <aside></aside>
 <footer></footer>
-<div id="toast" role="status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 </main>
 <dialog><button class="close" onclick="box.close()" aria-label="Đóng">×</button><article></article></dialog>
-<script src="zeplao.js"></script><script src="lucide.min.js"></script><script src="catalog.js"></script><script src="pasture.js"></script><script src="pond.js"></script><script src="game.js"></script><script src="client.js"></script></body></html>
+<script src="zeplao.js"></script><script src="catalog.js"></script><script src="pasture.js"></script><script src="pond.js"></script><script src="game.js"></script><script src="client.js"></script></body></html>

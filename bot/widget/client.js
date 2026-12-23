@@ -1,11 +1,34 @@
 const host=window.Zeplao
 let people=[],lastSync=0
 let panelSig=''
-const send=(type,params={})=>{
- if(!s)return
- box.close()
- host.send({type,k:s.k,rev:s.rev,nonce:Date.now()+'-'+Math.random(),...params})
+let pendingNonce='',pendingTimer=0,shownEvent=''
+function ack(nonce){
+ if(pendingNonce!==nonce)return
+ pendingNonce='';clearTimeout(pendingTimer)
+ document.body.classList.remove('busy')
+ document.body.removeAttribute('aria-busy')
 }
+const send=(type,params={})=>{
+ if(!s||pendingNonce)return
+ box.close()
+ const nonce=Date.now()+'-'+Math.random()
+ pendingNonce=nonce
+ document.body.classList.add('busy')
+ document.body.setAttribute('aria-busy','true')
+ $('#status').textContent='Đang xử lý…'
+ clearTimeout(pendingTimer)
+ pendingTimer=setTimeout(()=>{
+  if(pendingNonce!==nonce)return
+  pendingNonce='';document.body.classList.remove('busy');document.body.removeAttribute('aria-busy');$('#status').textContent=''
+  notice('Máy chủ chưa trả lời — kiểm tra kết nối rồi thử lại.','error')
+ },8000)
+ host.send({type,k:s.k,rev:s.rev,nonce,...params})
+}
+// Trong lúc chờ máy chủ xác nhận thì không cho bấm dồn thêm thao tác.
+document.addEventListener('click',e=>{
+ if(!pendingNonce)return
+ e.preventDefault();e.stopImmediatePropagation()
+},true)
 function fill(id=s.chosen[s.k],index){
  s.chosen[s.k]=id
  send('fill',{id,index})
@@ -25,7 +48,7 @@ function panel(kind,index){
   title=['Hạt giống','Vật nuôi','Thủy sản'][k]
   html='<p>Chi từ quỹ chung • '+fmt(s.gold)+' xu</p><div class="grid">'+catalog[k].map(([id,n,price])=>{
    const label=picture(id)+n
-   if(level()<unlock[id])return '<button disabled>'+label+' · Cấp '+unlock[id]+'</button>'
+   if(level()<unlock[id])return '<button class="btn" disabled>'+label+' · Cần cấp '+unlock[id]+'</button>'
    return btn(label+'<span>'+fmt(price)+' xu</span>',"fill('"+id+"',"+index+")",id===s.chosen[k]?'green':'')
   }).join('')+'</div>'
  }else if(kind==='detail'){
@@ -39,7 +62,7 @@ function panel(kind,index){
   html='<p>Thu hoạch mỗi ô nhận 1 💎. Đồ đã mua dùng được ở mọi nhóm.</p><div class="grid">'+Object.entries(goods).map(([id,[name,emoji,price]])=>{
    const active=me.wear.includes(id),owned=me.owned.includes(id)
    const label='<b style="font-size:34px">'+emoji+'</b>'+name+'<span>'+(active?'Đang dùng':owned?'Trang bị':price+' 💎')+'</span>'
-   return active||(!owned&&me.gems<price)?'<button disabled>'+label+'</button>':btn(label,"send('buy',{id:'"+id+"'})",'green')
+   return active||(!owned&&me.gems<price)?'<button class="btn" disabled>'+label+'</button>':btn(label,"send('buy',{id:'"+id+"'})",'green')
   }).join('')+'</div>'
  }else{
   title='Vườn chung • '+fmt(s.gold)+' xu'
@@ -112,7 +135,9 @@ host.onState(next=>{
  const prev=s
  const changed=!prev||prev.rev!==next.farm.rev
  lastSync=Date.now();delta=next.now-lastSync
- if($('#status').textContent)$('#status').textContent=''
+ const ev=next.event
+ if(ev?.nonce)ack(ev.nonce)
+ if(!pendingNonce&&$('#status').textContent)$('#status').textContent=''
  me=next.me;people=next.people
  s={...next.farm,k:s?.k??0,chosen:s?.chosen??['c2','a1001','f2']}
  if(changed){
@@ -121,14 +146,16 @@ host.onState(next=>{
   if(!prev||levelOf(prev.xp)!==levelOf(s.xp))draw()
   else patchState(prev)
  }
- const wallet='💎 '+me.gems
- if($('#wallet').textContent!==wallet)$('#wallet').textContent=wallet
+ const gems=String(me.gems)
+ if($('#gems').textContent!==gems)$('#gems').textContent=gems
  renderPeople()
- const ev=next.event
  if(changed&&ev?.k===s.k&&ev.cells){
   for(const i of ev.cells)effect(i,ev.type==='care'&&!s.k?'water':'seed')
  }
- if(ev?.text)notice((ev.name?ev.name+' · ':'')+ev.text)
+ if(ev?.text){
+  const key=ev.nonce??ev.text
+  if(key!==shownEvent){shownEvent=key;notice((ev.name?ev.name+' · ':'')+ev.text,ev.error?'error':'')}
+ }
  if(box.open)panel(box.dataset.kind,box.dataset.index===''?undefined:Number(box.dataset.index))
 })
 function sync(){host.send({type:'sync'})}
@@ -137,7 +164,7 @@ for(const ms of [0,300,1200])setTimeout(()=>{
 },ms)
 setInterval(()=>{
  if(!document.hidden){
-  if(Date.now()-lastSync>45000)$('#status').textContent='Đang đồng bộ…'
+  if(!pendingNonce&&Date.now()-lastSync>45000)$('#status').textContent='Đang đồng bộ…'
   sync()
  }
 },20000)

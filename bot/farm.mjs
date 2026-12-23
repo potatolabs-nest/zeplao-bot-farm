@@ -9,12 +9,13 @@ const cycle=(id,now)=>{
  const duration=20+5*unlock[id]
  return {id,duration,end:now+duration*1000}
 }
+const fail=text=>({error:true,text})
 function change(farm,user,a,now){
  if(a.type==='buy'){
-  if(typeof a.id!=='string'||!Object.hasOwn(goods,a.id))return
+  if(typeof a.id!=='string'||!Object.hasOwn(goods,a.id))return fail('Món đồ này không có trong cửa hàng.')
   const [name,,price]=goods[a.id]
   if(!user.owned.includes(a.id)){
-   if(user.gems<price)return
+   if(user.gems<price)return fail('Không đủ kim cương: cần '+price+' 💎, bạn còn '+user.gems+' 💎.')
    user.gems-=price
    user.owned.push(a.id)
   }
@@ -22,26 +23,43 @@ function change(farm,user,a,now){
   return {text:'Đã trang bị '+name,personal:true}
  }
  const k=a.k,l=levelOf(farm.xp)
- if(!Number.isInteger(k)||!farm.farms[k]||l<gates[k]||farm.rev!==a.rev)return
+ if(!Number.isInteger(k)||!farm.farms[k])return fail('Khu vườn này không tồn tại.')
+ if(l<gates[k])return fail('Chưa mở khu này — cần đạt cấp '+gates[k]+'.')
+ if(a.type!=='fill'&&a.type!=='care'&&a.type!=='harvest')return fail('Thao tác không hợp lệ.')
+ if(farm.rev!==a.rev)return fail('Vườn vừa thay đổi ở chỗ khác. Đã đồng bộ lại, bạn thử lại nhé.')
+ if(a.index!==undefined&&(!Number.isInteger(a.index)||a.index<0||a.index>=farm.farms[k].length))return fail('Ô này không tồn tại.')
  const cells=[]
- let coins=0,xp=0
+ let coins=0,xp=0,why=''
+ const no=msg=>{if(!why)why=msg}
  farm.farms[k].forEach((p,i,plots)=>{
-  if((a.index!==undefined&&a.index!==i)||plotLevelFor(k,i)>l)return
-  if(a.type==='fill'&&!p){
+  if(a.index!==undefined&&a.index!==i)return
+  const locked=plotLevelFor(k,i)>l
+  // Bỏ qua ô chưa mở khi làm cả loạt; chỉ nói lý do khi người chơi chọn
+  // riêng một ô đang khoá.
+  if(locked){if(a.index!==undefined)no('Ô này chưa mở khóa — cần đạt cấp '+plotLevelFor(k,i)+'.');return}
+  if(a.type==='fill'){
+   if(p){no('Ô này đã có cây rồi.');return}
    const item=catalog[k].find(row=>row[0]===a.id)
-   if(!item||unlock[a.id]>l||farm.gold<item[2])return
+   if(!item){no('Không có loại này trong cửa hàng.');return}
+   if(unlock[a.id]>l){no('Cần đạt cấp '+unlock[a.id]+' để dùng '+item[1]+'.');return}
+   if(farm.gold<item[2]){no('Không đủ xu: cần '+item[2]+' xu, còn '+farm.gold+' xu.');return}
    coins-=item[2];farm.gold-=item[2];plots[i]=cycle(a.id,now)
-  }else if(a.type==='care'&&p&&!p.cared&&p.end>now){
+  }else if(a.type==='care'){
+   if(!p){no('Ô này đang trống.');return}
+   if(p.end<=now){no('Cây đã chín rồi — không cần chăm nữa.');return}
+   if(p.cared){no('Ô này đã được chăm sóc rồi.');return}
    p.cared=true;p.end-=8000
-  }else if(a.type==='harvest'&&p&&p.end<=now){
+  }else{
+   if(!p){no('Ô này đang trống.');return}
+   if(p.end>now){no('Chưa chín — còn '+Math.ceil((p.end-now)/1000)+' giây.');return}
    const [, , ,qty,price]=catalog[k].find(row=>row[0]===p.id)
    coins+=qty*price
    xp+=20+2*(unlock[p.id]-1)
    plots[i]=k===1?cycle(p.id,now):null
-  }else return
+  }
   cells.push(i)
  })
- if(!cells.length)return
+ if(!cells.length)return fail(why||'Không có ô nào phù hợp để làm thao tác này.')
  if(xp){
   farm.gold+=coins;farm.xp+=xp;user.gems+=cells.length
  }
@@ -86,23 +104,28 @@ export class FarmStore{
    room.set(uid,{name,time:now,x:Math.max(5,Math.min(92,a.x)),y:Math.max(16,Math.min(88,a.y))})
    return {}
   }
-  if(!a||typeof a.nonce!=='string'||!a.nonce.length||a.nonce.length>80)return {only:true}
+  if(!a||typeof a.nonce!=='string'||!a.nonce.length||a.nonce.length>80)return {only:true,error:true,text:'Thao tác thiếu mã chống lặp.'}
   this.db.exec('BEGIN IMMEDIATE')
   try{
    const farm=this.get('farm:'+id,emptyFarm()),user=this.get('user:'+uid,emptyUser())
    const recent=this.get('seen:'+uid,[])
-   const result=!recent.includes(a.nonce)&&change(farm,user,a,now)
+   if(recent.includes(a.nonce)){
+    this.db.exec('COMMIT')
+    return {only:true,error:true,text:'Thao tác này đã được gửi rồi.',nonce:a.nonce}
+   }
+   const result=change(farm,user,a,now)
    if(result){
     this.put('seen:'+uid,[a.nonce,...recent.slice(0,63)])
-    if(!result.personal){
+    if(!result.error&&!result.personal){
      farm.logs.unshift(name+' · '+result.text)
      farm.logs.length=Math.min(15,farm.logs.length)
      this.put('farm:'+id,farm)
     }
-    this.put('user:'+uid,user)
+    if(!result.error)this.put('user:'+uid,user)
    }
    this.db.exec('COMMIT')
-   return result?{...result,by:uid,name}:{only:true,text:'Thao tác chưa thực hiện được. Kiểm tra ô và số dư.'}
+   if(!result)return {only:true,error:true,text:'Thao tác không hợp lệ.',nonce:a.nonce}
+   return result.error?{only:true,...result,nonce:a.nonce}:{...result,by:uid,name,nonce:a.nonce}
   }catch(e){this.db.exec('ROLLBACK');throw e}
  }
 }
